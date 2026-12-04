@@ -5,10 +5,11 @@
             "name" : "pdcurses",
             "platform" : "windows"
         },
-        
+
         {
-            "name" : "ncurses",
-            "platform" : "!windows"
-        }
+            "name": "ncurses",
+            "platform": "!windows"
+        },
+        "nlohmann-json"
     ]
 }

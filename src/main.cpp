@@ -10,6 +10,7 @@
 #include "../include/Particle.h"
 #include "../include/Physics.h"
 #include "../include/Averange.h"
+#include "../include/Config_json.h"
 #ifdef _WIN32
     #include "curses.h"
     #include <Windows.h>
@@ -18,29 +19,6 @@
 #endif 
 
 using namespace std;
-
-
-
-
-// Загрузка кастомных настроек из входных аргументов процесса
-void CustomSettings(int argc, char* argv[])
-{
-    if (argc >= 5)
-    {
-        if (atoi(argv[1]) > 110 || atoi(argv[1]) < 50) width = 50;
-        else width = atoi(argv[1]);
-
-        if (atoi(argv[2]) > 46 || atoi(argv[2]) < 20) height = 20;
-        else height = atoi(argv[2]);
-
-        if (atoi(argv[3]) > 100 || atoi(argv[3]) < 1) count_all = 50;
-        else count_all = atoi(argv[3]);
-
-        if (atoi(argv[4]) < 0) delay = 33;
-        else delay = atoi(argv[4]);
-    }
-}
-
 
 int main(int argc, char* argv[])
 {
@@ -59,7 +37,50 @@ int main(int argc, char* argv[])
 
     setlocale(LC_ALL, "");
     CustomSettings(argc, argv);
-
+    /*
+    int w,h,c;
+    std::cout << "" << std::endl;
+    std::cin >> w;
+    std::cout << "" << std::endl;
+    std::cin >> h;
+    std::cout << "" << std::endl;
+    std::cin >> c;
+    PersonalSettings(w,h,c);
+    */
+    std::cout << "Select mode: \n" 
+    << "0 - Load config \n"
+    << "1 - New Config \n"
+    << "2 - Standard Config:"
+    << std::endl;
+    std::string ans;
+    std::cin >> ans;
+    if (ans == "0")
+    {
+        std::vector<std::string> configs = listConfigFiles();
+        std::cout << "Enter config ID:" << std::endl;
+        int index;
+        std::cin >> index;
+        if (index - 1 >= 0 && index - 1 < configs.size())
+        {
+            loadConfig(configs[index - 1]);
+        }
+    }
+    else if (ans == "1")
+    {
+        int w, h, c;
+        std::cout << "Enter width:" << std::endl;
+        std::cin >> w;
+        std::cout << "Enter height:" << std::endl;
+        std::cin >> h;
+        std::cout << "Enter count particles:" << std::endl;
+        std::cin >> c;
+        PersonalSettings(w, h, c);
+        std::thread th([]()
+            {
+                saveConfig();
+            });
+        th.detach();
+    }
     initscr();
     noecho();
     curs_set(0);
@@ -102,7 +123,7 @@ int main(int argc, char* argv[])
         
         double avg_speed = AverageSpeed(particles, count_all);
         double avg_temp = AverengeTemperature(particles, count_all);
-        mvprintw(height + 2, 0, "particles: %d | average speed: %f units/frame | average_temperature: %e *C", count_all, avg_speed, avg_temp);
+        mvprintw(height + 2, 0, "particles: %d | average_speed: %f units/frame | average_temperature: %e *C", count_all, avg_speed, avg_temp);
         refresh();
         std::this_thread::sleep_for(std::chrono::milliseconds(delay));
         

@@ -16,8 +16,9 @@ add_executable(particle
     include/Particle.h
     include/Averange.h
     include/Physics.h
+    include/Config_json.h
     #здесь перечисление файлов
-)
+ "include/Config_json.h")
 target_link_libraries(particle PRIVATE
     $<$<PLATFORM_ID:Windows>:unofficial::pdcurses::pdcurses>
     $<$<NOT:$<PLATFORM_ID:Windows>>:${CURSES_LIBRARIES}>
